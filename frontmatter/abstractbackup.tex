@@ -1,0 +1,98 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Lung cancer treatment increasingly depends on identifying specific
+genetic mutations in a patient's tumour.
+The gold standard---next-generation sequencing---is slow, expensive,
+and unavailable in many clinical settings.
+A faster alternative is to predict these mutations directly from the
+digitised tissue slides (whole-slide images, WSIs) that pathologists
+already examine under a microscope, stained with the routine
+haematoxylin-and-eosin (H\&E) protocol.
+Recent deep learning methods achieve promising accuracy on this task,
+measured by the area under the receiver operating characteristic curve
+(AUROC), but they typically require tens of thousands of slides for
+training and provide little insight into \emph{why} a particular
+mutation is predicted---a critical limitation for clinical trust.
+This thesis addresses a complementary question within the design
+science research paradigm: \emph{Can we inject known histological
+pattern knowledge into a deep learning pipeline via fuzzy logic to
+achieve competitive mutation prediction with fewer data, while making
+the model's reasoning transparent to pathologists?}
+
+Following a fuzzy design science research framework, we design, implement
+and rigorously evaluate three interconnected artefacts.
+%
+\textbf{Artefact~1} is \fuzzyarc{} V2, a novel angular margin loss function
+in which a fuzzy membership function $\mu$ adaptively modulates the angular
+penalty on a per-sample basis according to prediction confidence.
+Trained on the expert-annotated Zenodo--Anorak histopathology atlas,
+\fuzzyarc{} V2 achieves a mean macro-F1 of $92.31\%\pm 2.04$ across
+15~runs (5-fold $\times$ 3~seeds), significantly outperforming SphereFace
+($p = 0.001$, Cohen's $d = 1.00$) and ranking first among 18~compared
+loss functions.
+%
+\textbf{Artefact~2} is a pattern-informed attention-based multiple-instance
+learning (ABMIL) architecture that concatenates \ctranspath{} visual
+embeddings (512-d) with the 6-class fuzzy pattern probabilities produced by
+Artefact~1, thereby injecting validated histological domain knowledge as a
+structured prior into the mutation prediction pipeline.
+%
+\textbf{Artefact~3} is a hybrid Fuzzy Choquet MIL architecture that
+augments the ABMIL embedding pathway with a parallel Choquet integral
+branch, modelling supra-additive interactions among histological patterns
+through a learned 2-additive fuzzy measure with intrinsic Shapley values
+and pairwise interaction indices.
+
+All artefacts are evaluated on the TCGA--LUAD cohort ($N = 687$ slides,
+668~patients, 6~genes) using stratified 5-fold patient-level
+cross-validation.
+The pattern-informed ABMIL (Artefact~2) attains AUROCs of
+$0.717\pm 0.058$ (TP53), $0.694\pm 0.051$ (EGFR),
+$0.695\pm 0.023$ (STK11) and $0.610\pm 0.071$ (KEAP1),
+competitive with similarly-scaled studies such as
+Saldanha~et~al.\ ($\auroc = 0.65$ for TP53) and
+Logan~et~al.\ ($\auroc = 0.69$ for TP53),
+while providing a dual-interpretability channel absent from all prior work:
+spatial attention maps \emph{and} human-readable histological pattern
+attributions.
+The Fuzzy Choquet MIL (Artefact~3) emerges as the top performer
+for KRAS ($0.661\pm 0.059$) and RBM10 ($0.610\pm 0.063$), demonstrating
+that the Choquet branch adds gene-specific discriminative value
+through learned inter-pattern interactions, while providing intrinsic
+interpretability absent from standard attention pooling.
+
+A cross-cutting finding is that mutation prediction from histology
+faces a fundamental \emph{genotype--phenotype gap}: the genomic
+ground truth (MAF mutation labels) provides only patient-level binary
+indicators with no spatial correspondence to the tissue, unlike the
+pixel-level pathologist annotations available for pattern
+classification.
+Consequently, only mutations that visibly reorganise tissue
+architecture (TP53, KRAS) are reliably detectable, while mutations
+operating at the molecular level (KEAP1, RBM10) or masked by
+competing morphological signals (EGFR) remain beyond the reach of
+histology-based prediction.
+This gap is compounded by the prevalence of co-mutations: most
+representative slides carry two or more simultaneous driver mutations
+whose phenotypic effects superimpose in the tissue, preventing clean
+attribution of morphological features to any single gene.
+The multi-layered interpretability framework makes both limitations
+transparent and clinically actionable.
+
+We position our contribution as \emph{methodological innovation}---the
+first integration of fuzzy membership-based histological pattern
+classification into an attention MIL mutation prediction
+pipeline---rather than a scale competition with large-scale multicentric
+studies.
+The resulting system, \lchai{}, demonstrates the translational potential
+of the proposed artefacts from algorithm to clinical decision-support
+prototype, integrating an ontology-grounded explanation layer
+(NCIt\,+\,MONDO\,+\,SO) that links predicted mutations to curated
+therapeutic associations via provenance-tagged knowledge graphs and
+continuous literature enrichment.
+
+\paragraph{Keywords.}
+Fuzzy logic, angular margin loss, multiple-instance learning,
+Choquet integral, histopathological patterns, lung adenocarcinoma,
+mutation prediction, design science research, computational pathology.

@@ -1,0 +1,122 @@
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Predicting somatic mutations from histology images is a weakly
+supervised learning problem: the training label (mutated or wild-type)
+applies to an entire gigapixel whole-slide image (WSI), not to
+individual regions within it.
+In lung adenocarcinoma (LUAD), identifying driver mutations such as
+EGFR or KRAS determines targeted therapy eligibility, yet the gold
+standard---DNA sequencing---requires 7--21~days and is unavailable
+in many clinical settings worldwide.
+Deep learning methods can predict mutations directly from routine
+haematoxylin-and-eosin (H\&E) slides, but state-of-the-art
+approaches require tens of thousands of proprietary training slides
+and provide no explanation of \emph{why} a mutation is predicted---a
+critical barrier to clinical adoption.
+
+This thesis addresses a complementary research gap: \emph{Can
+structured domain knowledge, encoded through fuzzy set theory, be
+injected into a deep learning pipeline to achieve competitive
+mutation prediction under data scarcity ($N < 700$ slides) while
+making the model's reasoning transparent?}
+Seven research questions operationalise this goal across pattern
+classification, mutation prediction, interpretability, and
+knowledge-grounded explanation.
+Following a design science research (DSR) framework, three
+computational artefacts are designed, implemented, and rigorously
+evaluated.
+
+\textbf{Artefact~1 (FuzzyArcLoss~V2)} is a novel angular margin
+loss function in which a piecewise-linear fuzzy membership function
+$\mu$ adaptively modulates the angular penalty per sample based on
+prediction confidence, addressing the inherent gradience of
+histological tissue boundaries.
+Trained on 637 expert-annotated tiles with pixel-level spatial
+ground truth, FuzzyArcLoss~V2 achieves macro-F1
+$= 92.31\%\pm 2.04$ across 15~runs (5-fold $\times$ 3~seeds),
+significantly outperforming SphereFace ($p = 0.001$, Cohen's
+$d = 1.00$) and ranking first among 18~loss functions.
+
+\textbf{Artefact~2 (Pattern-Informed ABMIL)} is an attention-based
+multiple-instance learning architecture that concatenates a
+pretrained visual embedding (CTransPath, 512-d) with the 6-d fuzzy
+pattern probabilities from Artefact~1 for each tile, forming a
+518-d enriched representation.
+This explicit injection of histological domain knowledge as a
+structured prior is a key novelty: the model knows \emph{what}
+each tile represents morphologically, rather than having to discover
+pattern structure from mutation labels alone.
+
+\textbf{Artefact~3 (Fuzzy Choquet MIL)} augments the ABMIL embedding
+pathway with a parallel Choquet integral branch operating on the
+6-d pattern probabilities through a learned 2-additive fuzzy measure.
+The Choquet integral captures supra-additive interactions among
+histological patterns---modelling, for instance, that the
+co-occurrence of mucinous and papillary patterns is more predictive
+of KRAS mutation than either pattern independently.
+Its 21~parameters (6~Shapley values + 15~interaction indices) are
+intrinsically interpretable without post-hoc explanation, constituting
+a fundamentally different interpretability mechanism from the post-hoc
+DeepSHAP attributions applied to Artefact~2.
+
+All artefacts are evaluated on 687 TCGA-LUAD slides (668~patients,
+6~genes) using stratified 5-fold patient-level cross-validation.
+The pattern-informed ABMIL attains AUROCs of $0.717\pm 0.058$ (TP53),
+$0.694\pm 0.051$ (EGFR), $0.695\pm 0.023$ (STK11), and
+$0.610\pm 0.071$ (KEAP1)---competitive with similarly-scaled
+public-data studies (Saldanha~et~al.:\ $0.65$ for TP53;
+Logan~et~al.:\ $0.69$ for TP53) while providing a dual
+interpretability channel absent from all prior work: spatial attention
+maps identifying \emph{where} the model attends and pattern
+attributions explaining \emph{what} it sees there.
+The Fuzzy Choquet MIL emerges as the optimal method for KRAS
+($0.661\pm 0.059$) and RBM10 ($0.610\pm 0.063$), confirming that
+the Choquet branch adds gene-specific discriminative value through
+learned inter-pattern interactions.
+A novel analytical finding is that the utility of fuzzy pattern
+representations is gene-dependent: embedding-only models suffice for
+genes with strong morphological correlates (TP53, EGFR), while
+pattern-informed and Choquet models benefit genes with diffuse or
+interaction-mediated signals (KRAS, RBM10, STK11, KEAP1).
+
+A cross-cutting contribution of this thesis is the identification
+and empirical characterisation of the \emph{genotype--phenotype gap}
+in histology-based mutation prediction.
+The genomic ground truth (MAF files from DNA sequencing) provides
+only patient-level binary labels with no spatial correspondence to
+the tissue image---in contrast to the pixel-level pathologist
+annotations available for pattern classification in Artefact~1.
+Consequently, only mutations that visibly reorganise tissue
+architecture (TP53, KRAS) are reliably detectable from H\&E
+morphology, while mutations operating at the molecular level without
+visible architectural changes (KEAP1, RBM10) or masked by competing
+morphological signals from co-mutations (EGFR) remain inherently
+difficult.
+The prevalence of co-mutations---most tumours carry two or more
+simultaneous driver mutations whose phenotypic effects superimpose
+in the tissue---further compounds this gap, preventing clean
+attribution of morphological features to any single gene.
+The multi-layered interpretability framework (attention maps,
+post-hoc DeepSHAP decomposition, and intrinsic Choquet Shapley
+values) makes these limitations transparent, enabling clinicians to
+assess the biological basis of each prediction and decide when
+molecular testing is warranted.
+
+The resulting system, \lchai{}, integrates all three artefacts into a
+clinical decision-support prototype deployed on AWS, with an
+ontology-grounded explanation layer (NCIt + MONDO + SO) linking
+predicted mutations to therapeutic targets via provenance-tagged
+knowledge graphs and a literature enrichment pipeline.
+This thesis positions its contribution as \emph{methodological
+innovation}---the first integration of fuzzy-logic--encoded
+histological domain knowledge into an attention MIL mutation
+prediction pipeline with intrinsic and post-hoc interpretability at
+multiple granularities---rather than a scale competition with
+large-scale proprietary studies.
+
+\paragraph{Keywords.}
+Fuzzy logic, angular margin loss, multiple-instance learning,
+Choquet integral, Shapley values, histopathological patterns,
+lung adenocarcinoma, mutation prediction, genotype--phenotype gap,
+design science research, computational pathology, explainable AI.

@@ -1,0 +1,67 @@
+\chapter{Additional Experimental Results}
+\label{app:additional_results}
+
+This appendix presents supplementary per-fold breakdowns that support
+the aggregate results reported in Chapter~\ref{ch:evaluation}.
+
+\section{Per-Fold AUROC Breakdown: TP53}
+
+Table~\ref{tab:perfold_tp53} provides the per-fold AUROC values for
+TP53 mutation prediction, the clinically most important gene, across
+all six experimental conditions.
+The high fold-to-fold variance (std = 0.043--0.101) reflects the
+limited cohort size ($N = 687$ slides, 668 patients) and motivates
+the use of mean AUROC with standard deviation as the primary metric.
+
+\begin{table}[H]
+\centering
+\caption{Per-fold AUROC for TP53 mutation prediction across all six
+experimental conditions (LUAD-only cohort, $N = 687$ slides,
+668 patients).}
+\label{tab:perfold_tp53}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Condition} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Fold 4} & \textbf{Fold 5} & \textbf{Mean $\pm$ Std} \\
+\midrule
+B1 --- XGBoost          & 0.598 & 0.520 & 0.531 & 0.614 & 0.533 & 0.559 $\pm$ 0.043 \\
+B2 --- ABMIL emb.       & 0.790 & 0.604 & 0.619 & 0.798 & 0.778 & 0.718 $\pm$ 0.088 \\
+B3 --- ABMIL pat.       & 0.609 & 0.563 & 0.493 & 0.612 & 0.556 & 0.567 $\pm$ 0.047 \\
+Proposed concat          & 0.789 & 0.603 & 0.610 & 0.802 & 0.776 & 0.716 $\pm$ 0.090 \\
+Ablation one-hot         & 0.783 & 0.610 & 0.613 & 0.793 & 0.710 & 0.702 $\pm$ 0.086 \\
+Fuzzy Choquet            & 0.788 & 0.590 & 0.580 & 0.788 & 0.644 & 0.678 $\pm$ 0.101 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Statistical Significance: Pairwise Comparisons}
+
+Table~\ref{tab:significance_matrix} reports the paired $t$-test
+$p$-values and Cohen's $d$ effect sizes for pairwise comparisons
+among the top-5 pattern classification losses from the 15-run
+K-fold evaluation (Chapter~\ref{ch:evaluation},
+Section~\ref{sec:eval:pattern}).
+
+\begin{table}[H]
+\centering
+\caption{Paired $t$-test $p$-values and Cohen's $d$ effect sizes for
+pairwise comparisons of pattern classification losses (top-5 from
+K-fold evaluation, 15 runs each).}
+\label{tab:significance_matrix}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \textbf{ArcFace} & \textbf{V3 SubCtr} & \textbf{Softmax} & \textbf{SphereFace} \\
+\midrule
+FuzzyArcLoss V2 & $p=0.65$, $d=0.07$ & $p=0.15$, $d=0.25$ & $p=0.14$, $d=0.40$ & $p=0.001$, $d=1.00$ \\
+ArcFace          & ---                 & $p=0.23$, $d=0.18$ & $p=0.18$, $d=0.32$ & $p=0.003$, $d=0.92$ \\
+V3 SubCenters    & ---                 & ---                 & $p=0.55$, $d=0.13$ & $p=0.009$, $d=0.76$ \\
+Softmax          & ---                 & ---                 & ---                 & $p=0.020$, $d=0.68$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The complete 18-loss single-run screening results are reported in
+Chapter~\ref{ch:evaluation}, Table~\ref{tab:singlerun_all18}.
+The K-fold evaluation of the top-5 selected losses is reported in
+Section~\ref{sec:eval:pattern:kfold}.
