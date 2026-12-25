@@ -65,23 +65,21 @@ These resources are categorically unavailable to the vast majority of
 academic research groups.
 The largest publicly accessible LUAD cohort with paired WSIs and mutation
 annotations is The Cancer Genome Atlas (TCGA), comprising approximately
-668 patients (687 slides)~\cite{tcga2014luad}, two orders of magnitude smaller than these industrial-scale datasets.\footnote{Three
+505 adenocarcinoma patients with both a diagnostic slide and a somatic-mutation record~\cite{tcga2014luad}, two orders of magnitude smaller than these industrial-scale datasets.\footnote{Three
 cohort sizes appear in this book and are related as follows.
 The original TCGA-LUAD publication~\cite{tcga2014luad} molecularly
-profiled 230 tumours; the project on the GDC has grown since then
-and, at the time of download, exposed 687 diagnostic and tissue
-slides from 668 unique LUAD patients, which constitute the
-\emph{inventory} of this book (19 patients contributed more than one
-slide; 52 further LUAD cases listed on the GDC had no downloadable
-slide). The mutation \emph{benchmark cohort} is a 505-slide,
-one-slide-per-patient subset of that inventory: the 182 slides not
-used are 168 slides from 163 patients who are absent from the GDC
-somatic-mutation file (not sequenced, so ``no mutation recorded''
-cannot be read as wild-type) and 14 additional slides of patients
-already represented by another slide
-(Section~\ref{sec:uc:tcga:genes}). All mutation results in this book
-are 505-slide results; the 687/668 figures describe the inventory
-and the pattern-classification pipeline that was run on all of it.}
+profiled 230 tumours; the project on the GDC has grown since then.
+The slide \emph{inventory} assembled for this book holds 687
+slides from 668 unique patients of the TCGA lung projects (19
+patients contributed more than one slide; 52 LUAD cases listed in
+the mutation file had no downloadable slide). Cross-referencing the
+668 patients against the GDC mutation files assigns 505 to the
+TCGA-LUAD file, 150 to the TCGA-LUSC file and 13 to neither; the
+mutation \emph{benchmark cohort} is the 505 LUAD patients, one slide
+each (Section~\ref{sec:uc:tcga:genes}). All mutation results in
+this book are 505-slide results; the 687/668 figures describe the
+inventory on which tiling, pattern inference and embedding
+extraction were run.}
 Methods that require massive data to achieve competitive performance are
 therefore not directly applicable in data-scarce research environments.
 \paragraph{The opportunity: domain knowledge as a computational prior.}
@@ -487,7 +485,7 @@ others do not (e.g.~\textit{RBM10}).
 Injecting an explicit pattern channel alongside the embedding makes
 the morphological evidence available to the aggregator as a
 \emph{first-class feature} rather than something the encoder must
-rediscover from a 668-patient cohort.
+rediscover from a 505-patient cohort.
 
 \textbf{Which RQ.}
 RQ2(i); the per-tile representation, the ABMIL architecture, the
@@ -788,7 +786,7 @@ The pipeline targets \emph{interpretable} decision support
 multi-level inspection layer over pattern-informed mutation
 predictions, complemented by an \emph{explainability} layer of
 knowledge-graph--grounded natural-language rationales, for the
-$\sim$668 publicly available LUAD patients, two orders of magnitude
+$\sim$505 publicly available LUAD patients with paired slides and mutation calls, two orders of magnitude
 below proprietary SOTA datasets. \\[4pt]
 
 3. Design evaluation &
@@ -1048,7 +1046,7 @@ evaluation protocol shared by all experiments.
     \includegraphics[width=\textwidth]{chapters/figures/implementation_pipeline.png}
     \caption[Implementation pipeline]{%
         The three-stage implementation pipeline.
-        \textbf{Stage~1} (blue) acquires 687 TCGA-LUAD whole-slide
+        \textbf{Stage~1} (blue) acquires 687 TCGA lung whole-slide
         images and mutation labels from the GDC, performs tissue
         detection, tiling ($\sim$17 million tiles), and data
         verification (687$\times$6 label matrix, no missing values);

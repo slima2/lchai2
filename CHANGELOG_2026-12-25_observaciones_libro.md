@@ -26,21 +26,37 @@ resultado cambió. Publicado en el repositorio nuevo `slima2/lchai2`.
   con fallback al texto si el archivo no existe. Logo descargado de worldvectorlogo.com y
   convertido SVG→PDF (svglib) y recortado (PyMuPDF). Producción de Springer sustituirá la portada.
 
-## 4, 7, 8. Nota al pie 1 del cap. 1 y relación 687 / 668 / 505
-- La nota decía que el benchmark usa "los 505 pacientes con exactamente una lámina diagnóstica y
-  registro de secuenciación" y que "~557 es el conteo del artículo original de TCGA"; ambas cosas
-  eran imprecisas. Verificado contra `Thesis/data/cohort/labels.csv` y `luad_slide_ids_available.txt`:
-  - Inventario: 687 láminas / 668 pacientes (19 con más de una lámina); 52 casos LUAD del GDC sin
-    lámina descargable. El artículo original (Nature 2014) perfiló 230 tumores; el proyecto en el
-    GDC ha crecido desde entonces (respuesta a "has it expanded?": sí).
-  - Benchmark: 505 láminas = 505 pacientes. Los 182 excluidos = 168 láminas de 163 pacientes ausentes
-    del MAF del GDC (no secuenciados; vector de etiquetas todo-cero ≠ wild-type) + 14 láminas
-    adicionales de pacientes ya representados (una lámina por paciente).
-  - Nota: `provenance/README.md` decía 170 + 12; el recuento directo sobre los archivos da 168 + 14.
-- Cambios: nota al pie 1 (ch01) reescrita; ch02 §2.5.1 párrafo de derivación del cohorte reescrito
-  con los dos filtros; ch02 "Missing MAF entries" corregido (antes decía que se excluyeron las
-  láminas sin MAF y que las 687 tenían etiqueta válida, contradicción); frase añadida tras la
-  matriz 687×6 indicando que la sub-matriz 505×6 es la de los modelos.
+## 4, 7, 8. Nota al pie 1 del cap. 1 y relación 687 / 668 / 505 (revisado 2026-12-25 pm)
+- Fuente primaria: `Thesis/training/data_preparation/crossref_slides_vs_luad_maf.py`, que generó
+  `data/cohort/luad_slide_ids_available.txt` (505 ids). Su lógica: (1) un diccionario por barcode de
+  12 caracteres → una lámina por paciente (687 → 668); (2) cada paciente se busca en el MAF de
+  TCGA-LUAD (→ cohorte benchmark), en el MAF de TCGA-LUSC (→ excluido como escamoso) o en ninguno
+  (→ excluido, no secuenciado). Cap. 4 §4.6.4 ya decía exactamente esto: 668 = 505 LUAD + 150 LUSC
+  + 13 en ningún MAF; 182 = 19 + 150 + 13.
+- Verificado contra `labels.csv`: de las 182 láminas excluidas, 168 pertenecen a 163 pacientes
+  fuera del cohorte (161 de ellas con códigos de sitio TSS de TCGA-LUSC) y 14 son duplicados DX de
+  pacientes TCGA-49 ya incluidos. 19 extras = 14 + 5. Ambos recuentos (patient-level 19+150+13 y
+  slide-level 168+14) son consistentes; el libro usa el primero.
+- Mi redacción de la mañana (163 pacientes "no secuenciados") era una interpretación errónea: la
+  mayoría son pacientes LUSC, secuenciados pero en el otro MAF. Corregido en ch01 (nota 1 y texto
+  principal), ch02 (§2.5, §2.6.2.1, §2.6.2.4, "Patients absent from the LUAD MAF", decisión
+  LUAD-only, §2.7 y pipeline de descarga), ch04 §4.6.4 y ch07 limitaciones.
+- El inventario de 687 láminas NO es LUAD-only (contiene ~150 pacientes LUSC); el cohorte benchmark
+  de 505 sí lo es. El texto que decía "687 slides from 668 unique LUAD patients" / "LUAD-only
+  inventory" se corrigió a "patients of the TCGA lung projects".
+- Consecuencia numérica (no de resultados): "~897 casos públicos LUAD" (668 + 229) pasa a "~734"
+  (505 + 229) en ch02 (dos sitios) y ch04.
+- **Hallazgo nuevo — 61 secciones de tejido normal en el cohorte de 505.** 61 de las 505 láminas
+  tienen código de tipo de muestra 11 (solid tissue normal); para esos pacientes no había sección
+  tumoral en el inventario (la descarga cayó al "cualquier SVS del caso"). Llevan la etiqueta
+  mutacional del tumor pero no contienen morfología tumoral. Reconciliación con el otro paper
+  (458 láminas tumorales / 444 pacientes / 33 sitios): 687 − 168 (no en MAF LUAD) − 61 (normales)
+  = 458; 458 − 14 duplicados DX = 444 pacientes; 33 sitios TSS. Prevalencias en las 444 tumorales:
+  TP53 49.5 %, KRAS 27.9 %, KEAP1 17.8 %, EGFR 15.1 %, STK11 13.1 %, RBM10 6.8 % (el otro paper:
+  49.6 % y 7.0 % sobre 458). Añadido como divulgación explícita en ch02 §2.6.2.4 (propiedad (i)),
+  ch04 §4.6.4 y ch07 "Limitations of This Work" (argumento: sólo pueden bajar el AUROC, nunca
+  inflarlo; re-ejecución sobre las 444 tumorales queda como trabajo planificado). **Ningún
+  resultado numérico cambió.**
 
 ## 5. LUAD-only y AUROC (ch02, §"The LUAD-Only Decision")
 - Párrafo nuevo "What the restriction does, and does not, do to AUROC": AUROC = P[s(x+) > s(x−)],
@@ -70,5 +86,5 @@ resultado cambió. Publicado en el repositorio nuevo `slima2/lchai2`.
     sub-mecanismos de Regime B, con TP53/EGFR en A y KRAS en C.
 
 ## Compilación
-- `book.pdf`: 339 páginas (337 antes; +2 por la nota al pie y el párrafo AUROC), 0 referencias o
-  citas indefinidas, 0 etiquetas duplicadas. Portada con logo verificada visualmente.
+- `book.pdf`: 339 páginas (337 antes), 0 referencias o citas indefinidas. Portada con logo
+  verificada visualmente. Cuestionario BookData actualizado a `339 printed pages`.

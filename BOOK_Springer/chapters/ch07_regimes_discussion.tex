@@ -1047,12 +1047,20 @@ robustness to these domain shifts has not been tested.
 \textbf{Limited sample size and cohort definition.}
 The slide inventory assembled in Chapter~\ref{book:luad} holds 687
 slides from 668 patients, but the mutation benchmark was executed on
-the 505 LUAD slides (one per patient) that have both a downloadable
-diagnostic slide and a patient present in the GDC mutation file; the
-182 excluded slides are LUSC slides, duplicate slides of multi-slide
-patients, or slides of unsequenced patients whose ``no mutation
-recorded'' label would have been a false negative
+the 505 LUAD slides (one per patient) whose patient is present in the
+TCGA-LUAD mutation file; the 182 excluded slides are the 19 extra
+slides of multi-slide patients, the slides of 150 LUSC patients, and
+the slides of 13 patients absent from both lung mutation files, whose
+``no mutation recorded'' label would have been a false negative
 (Section~\ref{sec:impl:mutation:benchmark}).
+A further caveat concerns slide type: for 61 of the 505 patients the
+only available slide is a solid-tissue-normal section (TCGA
+sample-type code~11), retained with the patient's tumour mutation
+label (Section~\ref{sec:uc:tcga:genes}). Such slides contain no
+tumour morphology, so every model is at chance on them and the
+reported AUROC values are, to that extent, conservative; restricting
+the benchmark to the 444 tumour sections is a planned re-run rather
+than a change made to the results reported here.
 With 505 slides (404 training / 101 test per fold), the fold-to-fold
 variance in AUROC is substantial (std~$=0.02$--$0.10$), reducing the
 statistical power to detect small differences between conditions.
