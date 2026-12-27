@@ -26,3 +26,10 @@ Cap. 1 (resumen visual, pipeline, salidas LCHAI), cap. 3 (pérdida combinada, fr
 Deduplicación moderada en todos los capítulos (ecuaciones, auditoría del pipeline, descripciones de cohorte, bloques de limitaciones, figuras repetidas), sustituidas por referencias cruzadas. Glosario reordenado y completado.
 
 Compilación: 330 páginas, 0 errores, 0 referencias indefinidas, 0 cajas sobrellenas.
+
+## Verificación AUPRC contra la DGX (summary_table.csv / fold_statistics_auprc)
+
+- Figuras auprc_by_gene.png y auroc_auprc_prevalence.png: los valores estaban fijados a mano en los scripts y no coincidían con la DGX (p. ej. TP53-B2 0,64 frente a 0,695). Regeneradas leyendo summary_table.csv (script _tools/fig_fix/fig_auprc_from_logs.py). Libro y tesis.
+- Cap. 4 (tesis cap. 6) y cap. 7: la frase "el ranking se preserva bajo AUPRC" se precisó. El líder por AUPRC cambia en TP53, STK11 y RBM10, pero ninguna diferencia entre condiciones profundas es significativa (p < 0,05). Las conclusiones no cambian.
+- Cifras del texto (TP53 ≈0,70; RBM10 ≈0,18; EGFR ≈0,36; STK11 ≈0,31) verificadas: correctas.
+- Revisión de coherencia posterior: "cuatro condiciones profundas" se reemplazó por "cuatro condiciones basadas en embeddings (B2, PI-ABMIL, A y FC-MIL)", porque el libro define cinco condiciones profundas (incluye B3) y la prueba de la DGX (fold_statistics.py) compara solo esas cuatro. Cap. 7 §RQ5: "unaffected" pasó a "not contradicted by AUPRC". Resto de menciones de AUPRC (caps. 1, 2, 5, 6, 8, apéndices A y B, figuras del cap. 5) verificadas sin cambios.
